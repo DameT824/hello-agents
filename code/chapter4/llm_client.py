@@ -55,11 +55,12 @@ class HelloAgentsLLM:
 # --- 客户端使用示例 ---
 if __name__ == '__main__':
     try:
+        print("Start running...")
         llmClient = HelloAgentsLLM()
         
         exampleMessages = [
             {"role": "system", "content": "You are a helpful assistant that writes Python code."},
-            {"role": "user", "content": "写一个快速排序算法"}
+            {"role": "user", "content": "写一个hello world"}
         ]
         
         print("--- 调用LLM ---")

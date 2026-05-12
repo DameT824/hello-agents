@@ -12,6 +12,7 @@ load_dotenv()
 
 # 先测试一个版本，使用 OpenAI 客户端
 from autogen_ext.models.openai import OpenAIChatCompletionClient
+from autogen_core.models import ModelFamily
 from autogen_agentchat.agents import AssistantAgent, UserProxyAgent
 from autogen_agentchat.teams import RoundRobinGroupChat
 from autogen_agentchat.conditions import TextMentionTermination
@@ -19,11 +20,20 @@ from autogen_agentchat.ui import Console
 
 def create_openai_model_client():
     """创建 OpenAI 模型客户端用于测试"""
-    return OpenAIChatCompletionClient(
-        model=os.getenv("LLM_MODEL_ID", "gpt-4o"),
+    # print(os.environ.get("LLM_MODEL_ID"))
+    custom_model_client = OpenAIChatCompletionClient(
+        model=os.environ.get("LLM_MODEL_ID"),
+        base_url=os.getenv("LLM_BASE_URL"),
         api_key=os.getenv("LLM_API_KEY"),
-        base_url=os.getenv("LLM_BASE_URL", "https://api.openai.com/v1")
+        model_info={
+            "vision": True,
+            "function_calling": True,
+            "json_output": True,
+            "family": ModelFamily.UNKNOWN,
+            "structured_output": True,
+        },
     )
+    return custom_model_client
 
 def create_product_manager(model_client):
     """创建产品经理智能体"""
@@ -145,12 +155,12 @@ async def run_software_development_team():
     )
     
     # 定义开发任务
-    task = """我们需要开发一个比特币价格显示应用，具体要求如下：
+    task = """我们需要开发一个实时监控财联社24小时电报（https://www.cls.cn/telegraph）的应用，具体要求如下：
 
 核心功能：
-- 实时显示比特币当前价格（USD）
-- 显示24小时价格变化趋势（涨跌幅和涨跌额）
-- 提供价格刷新功能
+- 实时显示财联社最新电报消息
+- 根据时间线显示消息看板
+- 提供刷新功能
 
 技术要求：
 - 使用 Streamlit 框架创建 Web 应用
